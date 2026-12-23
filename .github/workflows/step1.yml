@@ -1,8 +1,8 @@
 name: step1
 on:
   push:
-    tags: ['main']
-    branches: ['side']
+    branches: ['**']
+    tags: ['**']
 permissions:
   contents: read
 jobs:
