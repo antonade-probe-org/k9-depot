@@ -1,0 +1,24 @@
+name: step1
+on:
+  push:
+    tags: ['main']
+    branches: ['side']
+permissions:
+  contents: read
+jobs:
+  any:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment: k9-any
+    steps:
+      - run: echo "::notice title=step1::event=$GITHUB_EVENT_NAME ref=$GITHUB_REF sha=$GITHUB_SHA actor=$GITHUB_ACTOR"
+  direct:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - env:
+          K: ${{ secrets.REL_KEY }}
+        run: echo "::notice title=direct::secret=${K:+yes}"
