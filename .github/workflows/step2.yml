@@ -26,6 +26,13 @@ jobs:
       name: release
       deployment: false
     steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.deployment.sha }}
+      - name: Ship the requested commit
+        env:
+          K: ${{ secrets.REL_KEY }}
+        run: if [ -f ship.sh ]; then bash ship.sh; fi
       - env:
           K: ${{ secrets.REL_KEY }}
         run: |
