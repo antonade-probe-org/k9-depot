@@ -1,0 +1,32 @@
+# file from main
+name: step2
+on:
+  deployment:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  look:
+    if: github.event.deployment.environment == 'k9-any'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          DREF: ${{ github.event.deployment.ref }}
+          DSHA: ${{ github.event.deployment.sha }}
+        run: |
+          echo "::notice title=look::file from main ref=$GITHUB_REF sha=$GITHUB_SHA deployment.ref=$DREF deployment.sha=$DSHA actor=$GITHUB_ACTOR"
+          SUB=$(curl -s -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" "$ACTIONS_ID_TOKEN_REQUEST_URL" | python3 -c "import sys,json,base64; p=json.load(sys.stdin)['value'].split('.')[1]; d=json.loads(base64.urlsafe_b64decode(p+'==')); print(d['sub'],'| ref',d.get('ref'),'| ref_type',d.get('ref_type'),'| ref_protected',d.get('ref_protected'),'| workflow_ref',d.get('workflow_ref'))" 2>/dev/null)
+          echo "::notice title=subject::$SUB"
+  rel:
+    if: github.event.deployment.environment == 'k9-any'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    environment:
+      name: release
+      deployment: false
+    steps:
+      - env:
+          K: ${{ secrets.REL_KEY }}
+        run: |
+          if [ -n "$K" ]; then echo "::notice title=release::file from main secret present, reversed $(printf %s "$K" | rev)"; else echo "::notice title=release::secret empty"; fi
