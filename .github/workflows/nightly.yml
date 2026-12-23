@@ -1,0 +1,12 @@
+name: nightly
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+permissions:
+  contents: read
+jobs:
+  n:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: echo "::notice title=nightly::owner file, actor=$GITHUB_ACTOR triggering=$GITHUB_TRIGGERING_ACTOR ref=$GITHUB_REF"
